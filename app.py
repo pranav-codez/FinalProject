@@ -345,19 +345,104 @@ with col_train:
         """,
         unsafe_allow_html=True,
     )
-
 # ==========================================================
 # SUPPORTED BRANDS & YEAR RANGES SECTION
 # ==========================================================
 st.markdown("<br>", unsafe_allow_html=True)
 with st.expander(f"Supported Brands & Year Ranges ({len(BRAND_ROWS)} brands · {len(CLASSES)} models · 1991–2012)"):
-    search = st.text_input("Filter by brand name (e.g., BMW, Audi, Ferrari)", "")
-    filtered = [
-        {"Brand": r["Brand"], "Year Range": r["Year Range"], "Models": r["Models"]}
-        for r in BRAND_ROWS
-        if search.lower() in r["Brand"].lower()
+    search = st.text_input("Filter by brand or model name (e.g., BMW, Mustang, SUV)", "")
+    query = search.strip().lower()
+
+    # Build a clean header + clickable rows where clicking the model count toggles the list
+    st.markdown(
+        """
+        <style>
+        .brand-row {
+            border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+            padding: 0.45rem 0;
+        }
+        .brand-row summary {
+            display: grid;
+            grid-template-columns: 2fr 1.2fr 1fr;
+            align-items: center;
+            cursor: pointer;
+            list-style: none;
+            font-size: 0.94rem;
+            padding: 0.2rem 0.4rem;
+            border-radius: 6px;
+        }
+        .brand-row summary::-webkit-details-marker {
+            display: none;
+        }
+        .brand-row summary:hover {
+            background-color: rgba(128, 128, 128, 0.1);
+        }
+        .brand-header {
+            display: grid;
+            grid-template-columns: 2fr 1.2fr 1fr;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            opacity: 0.65;
+            padding: 0.4rem;
+            border-bottom: 1px solid rgba(128, 128, 128, 0.35);
+            margin-top: 0.5rem;
+        }
+        .model-count-pill {
+            display: inline-block;
+            padding: 0.15rem 0.6rem;
+            border-radius: 999px;
+            border: 1px solid rgba(128, 128, 128, 0.35);
+            font-size: 0.82rem;
+            text-align: center;
+            width: fit-content;
+        }
+        .model-dropdown {
+            padding: 0.5rem 0.8rem 0.4rem 1.2rem;
+            margin: 0.25rem 0 0 0;
+            font-size: 0.88rem;
+            opacity: 0.88;
+            line-height: 1.65;
+        }
+        </style>
+        <div class="brand-header">
+            <div>Brand</div>
+            <div>Year Range</div>
+            <div>Models (click to view)</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    matched_rows = [
+        r for r in BRAND_ROWS
+        if not query
+        or query in r["Brand"].lower()
+        or any(query in m.lower() for m in r["List"])
     ]
-    st.dataframe(filtered, use_container_width=True, hide_index=True)
+
+    if not matched_rows:
+        st.caption("No matching brands or models found.")
+    else:
+        rows_html = []
+        for r in matched_rows:
+            models_li = "".join(f"<li>{m}</li>" for m in sorted(r["List"]))
+            rows_html.append(
+                f"""
+                <details class="brand-row">
+                    <summary>
+                        <div><strong>{r['Brand']}</strong></div>
+                        <div>{r['Year Range']}</div>
+                        <div><span class="model-count-pill">{r['Models']} ▾</span></div>
+                    </summary>
+                    <ul class="model-dropdown">
+                        {models_li}
+                    </ul>
+                </details>
+                """
+            )
+        st.markdown("".join(rows_html), unsafe_allow_html=True)
 
 # ==========================================================
 # FOOTER
