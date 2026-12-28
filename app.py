@@ -335,10 +335,6 @@ with col_train:
         """
         <div class="info-card">
             <h3>Training Process</h3>
-            <p>
-                Trained directly on pre-split <code>train/</code> and <code>test/</code> directories
-                with on-the-fly resizing and aspect-ratio cropping.
-            </p>
             <ul>
                 <li><strong>Transfer Learning:</strong> MobileNetV2 base frozen (<code>trainable = False</code>) so only the new classification head updates</li>
                 <li><strong>Optimizer:</strong> Adam</li>
